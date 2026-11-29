@@ -1,6 +1,6 @@
 {
   "name": "@mikemajesty/microservice-crud",
-  "version": "7.1.32",
+  "version": "7.1.33",
   "description": "Monorepo CLI",
   "main": "src/cli.js",
   "type": "module",
