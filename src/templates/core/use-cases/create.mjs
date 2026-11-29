@@ -2,7 +2,7 @@ import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 
 const getCoreUsecaseCreate = (name) => `import { CreatedModel } from '@/infra/repository';
 import { ValidateSchema } from '@/utils/decorators';
-import { IDGeneratorUtils } from '@/utils/id-generator';
+import { UUIDUtils } from '@/utils/uuid';
 import { IUsecase } from '@/utils/usecase';
 import { InferSchema } from '@/utils/schema';
 
@@ -18,7 +18,7 @@ export class ${dashToPascal(name)}CreateUsecase implements IUsecase {
 
   @ValidateSchema(${dashToPascal(name)}CreateSchema)
   async execute(input: ${dashToPascal(name)}CreateInput): Promise<${dashToPascal(name)}CreateOutput> {
-    const entity = new ${dashToPascal(name)}Entity({ id: IDGeneratorUtils.uuid(), ...input });
+    const entity = new ${dashToPascal(name)}Entity({ id: UUIDUtils.v4(), ...input });
 
     const created = await this.${snakeToCamel(name)}Repository.create(entity.toData());
 

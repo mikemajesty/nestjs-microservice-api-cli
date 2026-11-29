@@ -11,7 +11,7 @@ const getInsertPermissionsMigration = (name, timestamp, roleNames) => {
 
   return `import { PermissionEntity } from '@/core/permission/entity/permission'
 import { RoleEnum } from '@/core/role/entity/role'
-import { IDGeneratorUtils } from '@/utils/id-generator'
+import { UUIDUtils } from '@/utils/uuid'
 import { ObjectUtils } from '@/utils/object'
 import { MigrationInterface, QueryDeepPartialEntity, QueryRunner } from 'typeorm'
 import { PermissionSchema } from '../schemas/permission'
@@ -26,7 +26,7 @@ const ${rolesVar} = [${rolesList}]
 export class ${className} implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     for (const permission of ${permissionsVar}) {
-      const entity = new PermissionEntity({ id: IDGeneratorUtils.uuid(), name: permission })
+      const entity = new PermissionEntity({ id: UUIDUtils.v4(), name: permission })
       await queryRunner.manager.insert(PermissionSchema, entity as QueryDeepPartialEntity<PermissionSchema>)
     }
 

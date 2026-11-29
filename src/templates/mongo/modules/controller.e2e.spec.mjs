@@ -59,15 +59,16 @@ describe(${dashToPascal(name)}Controller.name, () => {
   const sessionAdapter = TestEnd2EndUtils.sessionMock();
 
   beforeAll(async () => {
-    const { mongoConnection } = await mongoContainer.getTestMongo();
-    const { postgresConfig } = await postgresContainer.getPostgres();
-    redisService = await redisContainer.getTestRedis();
+    await mongoContainer.start()
+    await postgresContainer.start()
+    await redisContainer.start()
+    redisService = redisContainer.getCache()
 
     const moduleRef = await Test.createTestingModule({
-      imports: [${dashToPascal(name)}Module, GuardsModule, TestEnd2EndUtils.getPostgresModule(postgresContainer, postgresConfig)]
+      imports: [${dashToPascal(name)}Module, GuardsModule, TestEnd2EndUtils.getPostgresModule(postgresContainer, postgresContainer.getConfiguration())]
     })
       .overrideProvider(I${dashToPascal(name)}Repository)
-      .useValue(new ${dashToPascal(name)}Repository(new ${dashToPascal(name)}().repository(mongoConnection)))
+      .useValue(new ${dashToPascal(name)}Repository(new ${dashToPascal(name)}().repository(mongoContainer.getConnection())))
       .overrideProvider(ITokenAdapter)
       .useValue({
         verify: TestUtils.mockResolvedValue<UserRequest>({

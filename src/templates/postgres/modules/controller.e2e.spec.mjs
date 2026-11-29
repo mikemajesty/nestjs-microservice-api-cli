@@ -47,11 +47,12 @@ describe(${dashToPascal(name)}Controller.name, () => {
   const sessionAdapter = TestEnd2EndUtils.sessionMock();
 
   beforeAll(async () => {
-    const { postgresConfig } = await postgresContainer.getPostgres();
-    redisService = await redisContainer.getTestRedis();
+    await postgresContainer.start()
+    await redisContainer.start()
+    redisService = redisContainer.getCache()
 
     const moduleRef = await Test.createTestingModule({
-      imports: [${dashToPascal(name)}Module, GuardsModule, TestEnd2EndUtils.getPostgresModule(postgresContainer, postgresConfig)]
+      imports: [${dashToPascal(name)}Module, GuardsModule, TestEnd2EndUtils.getPostgresModule(postgresContainer, postgresContainer.getConfiguration())]
     })
       .overrideProvider(ITokenAdapter)
       .useValue({
