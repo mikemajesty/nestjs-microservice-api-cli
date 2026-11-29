@@ -2,7 +2,9 @@
 import pluralize from 'pluralize'
 import { dashToPascal } from '../../../textUtils.mjs'
 
-const getModuleSchema = (name) => `import {
+const getModuleSchema = (name) => `import { AnyFunction, IPostgresSchema } from '@/utils/types'
+import { getRepositoryToken } from '@nestjs/typeorm'
+import {
   BaseEntity,
   Column,
   CreateDateColumn,
@@ -10,10 +12,11 @@ const getModuleSchema = (name) => `import {
   Entity,
   UpdateDateColumn
 } from 'typeorm';
+import { PostgresConnectionName } from '../../enum'
 
 
 @Entity({ name: '${pluralize(name)}' })
-export class ${dashToPascal(name)}Schema extends BaseEntity {
+export class ${dashToPascal(name)}Schema extends BaseEntity implements IPostgresSchema {
   @Column({ type: 'uuid', primary: true })
   id!: string;
 
@@ -28,6 +31,10 @@ export class ${dashToPascal(name)}Schema extends BaseEntity {
 
   @DeleteDateColumn({ nullable: true })
   deletedAt!: Date;
+
+  repository(): AnyFunction | string {
+    return getRepositoryToken(${dashToPascal(name)}Schema, PostgresConnectionName.POSTGRES)
+  }
 }
 `
 

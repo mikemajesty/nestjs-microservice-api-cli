@@ -1,7 +1,7 @@
 import { dashToPascal } from "../../../textUtils.mjs"
 
 const getModule = (name) => `import { Module } from '@nestjs/common';
-import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
@@ -36,7 +36,7 @@ import { ${dashToPascal(name)}Repository } from './repository';
       useFactory: (repository: Repository<${dashToPascal(name)}Schema & ${dashToPascal(name)}Entity>) => {
         return new ${dashToPascal(name)}Repository(repository);
       },
-      inject: [getRepositoryToken(${dashToPascal(name)}Schema, PostgresConnectionName.POSTGRES)]
+      inject: [new ${dashToPascal(name)}Schema().repository()]
     },
     {
       provide: I${dashToPascal(name)}Create,

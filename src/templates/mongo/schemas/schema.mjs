@@ -7,7 +7,7 @@ import mongoose, { Document, PaginateModel, Schema as MongooseSchema } from 'mon
 import paginate from 'mongoose-paginate-v2';
 
 import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
-import { IMongoSchema } from '@/utils/mongoose';
+import { IMongoSchema } from '@/utils/types';
 
 export type ${dashToPascal(name)}Document = Document & ${dashToPascal(name)}Entity;
 
