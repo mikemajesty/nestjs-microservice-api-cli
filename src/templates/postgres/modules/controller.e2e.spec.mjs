@@ -32,7 +32,6 @@ import { ${dashToPascal(name)}Module } from '../module';
 
 describe(${dashToPascal(name)}Controller.name, () => {
   let app: INestApplication;
-  let redisService: ICacheAdapter;
 
   let roleRepository: IRoleRepository;
   let permissionRepository: IPermissionRepository;
@@ -49,7 +48,6 @@ describe(${dashToPascal(name)}Controller.name, () => {
   beforeAll(async () => {
     await postgresContainer.start()
     await redisContainer.start()
-    redisService = redisContainer.getCache()
 
     const moduleRef = await Test.createTestingModule({
       imports: [${dashToPascal(name)}Module, GuardsModule, TestEnd2EndUtils.getPostgresModule(postgresContainer, postgresContainer.getConfiguration())]
@@ -66,7 +64,7 @@ describe(${dashToPascal(name)}Controller.name, () => {
       .overrideProvider(ISessionAdapter)
       .useValue(sessionAdapter)
       .overrideProvider(ICacheAdapter)
-      .useValue(redisService)
+      .useValue(redisContainer.getCache())
       .compile();
 
     app = await TestEnd2EndUtils.createApp(moduleRef);
