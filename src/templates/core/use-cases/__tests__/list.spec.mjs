@@ -2,13 +2,13 @@
 import pluralize from 'pluralize'
 import { dashToPascal, snakeToCamel } from '../../../../textUtils.mjs'
 
-const getCoreUsecaseListTest = (name) => `import { ZodMockSchema } from '@mikemajesty/zod-mock-schema';
-import { Test } from '@nestjs/testing';
+const getCoreUsecaseListTest = (name) => `import { Test } from '@nestjs/testing';
 
 import { ${dashToPascal(name)}ListOutput, ${dashToPascal(name)}ListSchema, ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${name}-list';
 import { I${dashToPascal(name)}List } from '@/modules/${name}/interfaces';
 import { TestUtils } from '@/utils/test/utils';
 
+import { Schema } from '@/utils/schema'
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 
@@ -35,15 +35,15 @@ describe(${dashToPascal(name)}ListUsecase.name, () => {
     repository = app.get(I${dashToPascal(name)}Repository);
   });
 
-  const mock = new ZodMockSchema(${dashToPascal(name)}EntitySchema);
-  const docs = mock.generateMany(2, {
+  const docs = Schema.mock(${dashToPascal(name)}EntitySchema).generateMany(2, {
     overrides: {
       deletedAt: null
     },
     factory: (data) => new ${dashToPascal(name)}Entity(data)
   });
 
-  const input = new ZodMockSchema(${dashToPascal(name)}ListSchema).generate();
+  const input = Schema.mock(${dashToPascal(name)}ListSchema).generate();
+
   test('when ${pluralize(snakeToCamel(name))} are found, should expect an user list', async () => {
     const output = { docs, page: 1, limit: 1, total: 1 };
     repository.paginate = TestUtils.mockResolvedValue<${dashToPascal(name)}ListOutput>(output);

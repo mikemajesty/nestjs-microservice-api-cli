@@ -34,7 +34,7 @@ const __dirname = dirname(__filename);
 
 const prompt = promptSync();
 
-// Created files tracker
+
 const createdFiles = [];
 
 const trackFile = (filePath, category) => {
@@ -89,7 +89,7 @@ const printCreatedFiles = (moduleName, moduleType) => {
     'migration': { icon: '🔑', label: 'Permissions Migration', color: magenta },
   };
 
-  // Define display order
+  
   const categoryOrder = [
     'core/entity', 'core/repository', 'core/use-cases', 'core/tests',
     'modules', 'modules/e2e', 'schemas', 'typespec', 'libs', 'infra', 'migration'
@@ -152,11 +152,11 @@ const printCreatedFiles = (moduleName, moduleType) => {
     console.log('');
   }
 
-  // Clear for next run
+  
   createdFiles.length = 0;
 };
 
-// Function to add module to app.module.ts, libs/module.ts or infra/module.ts
+
 const addModuleToAppModule = (dest, moduleName, importPath, targetFile = 'app.module.ts', moduleSuffix = 'Module') => {
   try {
     const moduleFilePath = `${dest}/src/${targetFile}`;
@@ -166,13 +166,13 @@ const addModuleToAppModule = (dest, moduleName, importPath, targetFile = 'app.mo
     const moduleClassName = `${pascalName}${moduleSuffix}`;
     const importStatement = `import { ${moduleClassName} } from '${importPath}'`;
 
-    // Check if import already exists
+    
     if (content.includes(importStatement)) {
       console.log(bold(green(`${moduleClassName} already imported`)));
       return;
     }
 
-    // Find the last import from @/modules/
+    
     const lastModuleImportRegex = /import\s+{[^}]+}\s+from\s+'@\/modules\/[^']+'/g;
     const matches = [...content.matchAll(lastModuleImportRegex)];
 
@@ -181,31 +181,31 @@ const addModuleToAppModule = (dest, moduleName, importPath, targetFile = 'app.mo
       const insertPosition = lastMatch.index + lastMatch[0].length;
       content = content.slice(0, insertPosition) + '\n' + importStatement + content.slice(insertPosition);
     } else {
-      // If no module imports found, add after the first import block
+      
       const firstImportEnd = content.indexOf('\n\n');
       if (firstImportEnd !== -1) {
         content = content.slice(0, firstImportEnd) + '\n' + importStatement + content.slice(firstImportEnd);
       }
     }
 
-    // Add module to imports array
+    
     const importsArrayRegex = /imports:\s*\[([^\]]*)\]/s;
     const match = content.match(importsArrayRegex);
 
     if (match) {
       const importsContent = match[1];
 
-      // Check if module already in imports
+      
       if (importsContent.includes(moduleClassName)) {
         console.log(bold(green(`${moduleClassName} already in imports array`)));
         return;
       }
 
-      // Find the position before the closing bracket, after the last module
+      
       const modules = importsContent.trim().split(',').map(m => m.trim()).filter(m => m);
       const lastModule = modules[modules.length - 1];
 
-      // Add the new module
+      
       const updatedImports = importsContent.replace(
         lastModule,
         `${lastModule},\n    ${moduleClassName}`
@@ -336,8 +336,8 @@ const selectRoles = async (roleNames) => {
   return [...selected];
 };
 
-// only postgres/mongo CRUD scaffolds carry permissions, so role selection is skipped
-// (returns no roles) for every other scaffold type.
+
+
 const getSelectedRoleNamesForCrud = async (dest, type) => {
   if (type !== 'postgres:crud' && type !== 'mongo:crud') {
     return [];
@@ -347,8 +347,8 @@ const getSelectedRoleNamesForCrud = async (dest, type) => {
   return await selectRoles(roleEnumMembers);
 };
 
-// writes a new postgres migration creating the scaffolded module's table. Only
-// postgres:crud needs this: mongo collections are created implicitly on first insert.
+
+
 const createTableMigration = (dest, name) => {
   try {
     const migrationsPath = `${dest}/src/infra/database/postgres/migrations`;
@@ -370,8 +370,8 @@ const createTableMigration = (dest, name) => {
   }
 };
 
-// writes a new postgres migration inserting the module's permissions and linking them,
-// by role name (never by hardcoded uuid), to whichever roles were selected in the prompt.
+
+
 const createPermissionsMigration = (dest, name, roleNames) => {
   try {
     if (roleNames.length === 0) {
@@ -398,8 +398,8 @@ const createPermissionsMigration = (dest, name, roleNames) => {
   }
 };
 
-// registers the new controller in TestEnd2EndUtils.CONTROLLERS, so its @Permission(...)
-// metadata gets picked up by the dynamic e2e permission extraction and fixtures don't 403.
+
+
 const addControllerToE2ETestUtils = (dest, name) => {
   try {
     const utilsPath = `${dest}/src/utils/test/e2e/utils.ts`;
@@ -856,7 +856,7 @@ export async function cli(args) {
 
     const src = paths[0]
 
-    // VALIDATE 
+    
     fs.readdir(dest.replace('\n', '') + '/src', function (err, folders) {
       if (err) {
         if (fs.existsSync(src)) {
@@ -880,7 +880,7 @@ export async function cli(args) {
       throw new Error('project destiny not found')
     }
 
-    // CREATE CRUD
+    
     fs.readdir(src, function (err, folders) {
       if (err) {
         if (fs.existsSync(src)) {

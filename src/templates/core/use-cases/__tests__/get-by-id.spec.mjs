@@ -1,13 +1,12 @@
 import { dashToPascal, snakeToCamel } from "../../../../textUtils.mjs"
 
-const getCoreUsecaseGetByIdTest = (name) => `import { ZodMockSchema } from '@mikemajesty/zod-mock-schema';
-import { Test } from '@nestjs/testing';
+const getCoreUsecaseGetByIdTest = (name) => `import { Test } from '@nestjs/testing';
 
 import { I${dashToPascal(name)}GetById } from '@/modules/${name}/interfaces';
 import { ApiNotFoundException } from '@/utils/exception';
 import { MockUtils, TestUtils } from '@/utils/test';
-import { ZodExceptionIssue } from '@/utils/schema';
 
+import { ZodExceptionIssue, Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 import { ${dashToPascal(name)}GetByIdInput, ${dashToPascal(name)}GetByIdUsecase } from '../${name}-get-by-id';
@@ -54,8 +53,7 @@ describe(${dashToPascal(name)}GetByIdUsecase.name, () => {
     await expect(usecase.execute({ id: MockUtils.UUID() })).rejects.toThrow(ApiNotFoundException);
   });
 
-  const mock = new ZodMockSchema(${dashToPascal(name)}EntitySchema);
-  const ${snakeToCamel(name)} = mock.generate({
+  const ${snakeToCamel(name)} = Schema.mock(${dashToPascal(name)}EntitySchema).generate({
     factory: (data) => new ${dashToPascal(name)}Entity(data)
   });
 

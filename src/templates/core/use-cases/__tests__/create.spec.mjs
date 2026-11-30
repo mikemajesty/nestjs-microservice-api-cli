@@ -1,14 +1,13 @@
 import { dashToPascal, snakeToCamel } from "../../../../textUtils.mjs"
 
-const getCoreUsecaseCreateTest = (name) => `import { ZodMockSchema } from '@mikemajesty/zod-mock-schema';
-import { Test } from '@nestjs/testing';
+const getCoreUsecaseCreateTest = (name) => `import { Test } from '@nestjs/testing';
 
 import { CreatedModel } from '@/infra/repository';
 import { I${dashToPascal(name)}Create } from '@/modules/${name}/interfaces';
 import { ApiInternalServerException } from '@/utils/exception';
 import { TestUtils } from '@/utils/test/utils';
-import { ZodExceptionIssue } from '@/utils/schema';
 
+import { ZodExceptionIssue, Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 import { ${dashToPascal(name)}CreateInput, ${dashToPascal(name)}CreateUsecase } from '../${name}-create';
@@ -50,8 +49,7 @@ describe(${dashToPascal(name)}CreateUsecase.name, () => {
     );
   });
 
-  const mock = new ZodMockSchema(${dashToPascal(name)}EntitySchema);
-  const input = mock.generate();
+  const input = Schema.mock(${dashToPascal(name)}EntitySchema).generate();
 
   test('when ${snakeToCamel(name)} created successfully, should expect a ${snakeToCamel(name)} created', async () => {
     repository.create = TestUtils.mockResolvedValue<CreatedModel>(input);

@@ -1,15 +1,14 @@
 import { dashToPascal, snakeToCamel } from "../../../../textUtils.mjs"
 
-const getCoreUsecaseUpdateTest = (name) => `import { ZodMockSchema } from '@mikemajesty/zod-mock-schema';
-import { Test } from '@nestjs/testing';
+const getCoreUsecaseUpdateTest = (name) => `import { Test } from '@nestjs/testing';
 
 import { ILoggerAdapter, LoggerModule } from '@/infra/logger';
 import { UpdatedModel } from '@/infra/repository';
 import { I${dashToPascal(name)}Update } from '@/modules/${name}/interfaces';
 import { ApiNotFoundException } from '@/utils/exception';
 import { MockUtils, TestUtils } from '@/utils/test';
-import { ZodExceptionIssue } from '@/utils/schema';
 
+import { ZodExceptionIssue, Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 import { ${dashToPascal(name)}UpdateInput, ${dashToPascal(name)}UpdateUsecase } from '../${name}-update';
@@ -51,8 +50,7 @@ describe(${dashToPascal(name)}UpdateUsecase.name, () => {
     );
   });
 
-  const mock = new ZodMockSchema(${dashToPascal(name)}EntitySchema);
-  const input = mock.generate({
+  const input = Schema.mock(${dashToPascal(name)}EntitySchema).generate({
     overrides: {
       updatedAt: null,
       createdAt: null,

@@ -6,7 +6,6 @@ import { dashToPascal } from '../../../textUtils.mjs'
 const getModuleControllerE2ETest = (name) => `/**
  * @see https://github.com/mikemajesty/nestjs-microservice-boilerplate-api/blob/master/guides/modules/test.md
  */
-import { ZodMockSchema } from '@mikemajesty/zod-mock-schema';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -36,6 +35,7 @@ import {
   UserFixture
 } from '@/utils/test/e2e'
 
+import { Schema } from '@/utils/schema'
 import { ISessionAdapter } from '@/libs/session'
 import { ${dashToPascal(name)}Controller } from '../controller';
 import { ${dashToPascal(name)}Module } from '../module';
@@ -118,8 +118,7 @@ describe(${dashToPascal(name)}Controller.name, () => {
   });
 
   it('/POST /${pluralize(name)} should create a ${name}', async () => {
-    const mock = new ZodMockSchema(${dashToPascal(name)}CreateSchema);
-    const entity = mock.generate();
+    const entity = Schema.mock(${dashToPascal(name)}CreateSchema).generate();
     const response = await request(app.getHttpServer())
       .post('/${pluralize(name)}')
       .set(...TestEnd2EndUtils.AUTHORIZATION_HEADER)
@@ -130,8 +129,7 @@ describe(${dashToPascal(name)}Controller.name, () => {
   });
 
   it('/GET /${pluralize(name)}/:id should get by id', async () => {
-    const mock = new ZodMockSchema(${dashToPascal(name)}CreateSchema);
-    const entity = mock.generate();
+    const entity = Schema.mock(${dashToPascal(name)}CreateSchema).generate();
     const createRes = await request(app.getHttpServer())
       .post('/${pluralize(name)}')
       .set(...TestEnd2EndUtils.AUTHORIZATION_HEADER)
@@ -148,8 +146,7 @@ describe(${dashToPascal(name)}Controller.name, () => {
   });
 
   it('/PUT /${pluralize(name)}/:id should update ${name}', async () => {
-    const mock = new ZodMockSchema(${dashToPascal(name)}CreateSchema);
-    const entity = mock.generate();
+    const entity = Schema.mock(${dashToPascal(name)}CreateSchema).generate();
     const createRes = await request(app.getHttpServer())
       .post('/${pluralize(name)}')
       .set(...TestEnd2EndUtils.AUTHORIZATION_HEADER)
@@ -157,7 +154,7 @@ describe(${dashToPascal(name)}Controller.name, () => {
       .expect(201);
 
     const id = createRes.body.id;
-    const update = new ZodMockSchema(${dashToPascal(name)}CreateSchema).generate();
+    const update = Schema.mock(${dashToPascal(name)}CreateSchema).generate();
 
     const response = await request(app.getHttpServer())
       .put(\`/${pluralize(name)}/\${id}\`)
@@ -169,8 +166,7 @@ describe(${dashToPascal(name)}Controller.name, () => {
   });
 
   it('/DELETE /${pluralize(name)}/:id should delete ${name}', async () => {
-    const mock = new ZodMockSchema(${dashToPascal(name)}CreateSchema);
-    const entity = mock.generate();
+    const entity = Schema.mock(${dashToPascal(name)}CreateSchema).generate();
     const createRes = await request(app.getHttpServer())
       .post('/${pluralize(name)}')
       .set(...TestEnd2EndUtils.AUTHORIZATION_HEADER)
