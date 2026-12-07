@@ -12,7 +12,7 @@ import {
   Entity,
   UpdateDateColumn
 } from 'typeorm';
-import { PostgresConnectionName } from '../../enum'
+import { PostgresConnectionName } from '../../types'
 
 
 @Entity({ name: '${pluralize(name)}' })
