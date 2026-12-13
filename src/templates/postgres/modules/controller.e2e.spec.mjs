@@ -1,7 +1,7 @@
 import pluralize from 'pluralize'
 import { dashToPascal } from '../../../textUtils.mjs'
 
-// postgres-backed CRUD module: TypeOrmModule.forFeature() wires the real repository through
+// postgres-backed CRUD module: TypeOrm${dashToPascal(name)}Module registers the schema and wires the real repository through
 // DI (TestPostgresContainer auto-loads scaffolded schemas/migrations), so no manual
 // repository override is needed here, unlike the mongo e2e test.
 const getModuleControllerE2ETest = (name) => `/**

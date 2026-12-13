@@ -1,10 +1,7 @@
 import { dashToPascal } from "../../../textUtils.mjs"
 
 const getModule = (name) => `import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 
-import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
 import { I${dashToPascal(name)}Repository } from '@/core/${name}/repository/${name}';
 import { ${dashToPascal(name)}CreateUsecase } from '@/core/${name}/use-cases/${name}-create';
 import { ${dashToPascal(name)}DeleteUsecase } from '@/core/${name}/use-cases/${name}-delete';
@@ -12,8 +9,7 @@ import { ${dashToPascal(name)}GetByIdUsecase } from '@/core/${name}/use-cases/${
 import { ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${name}-list';
 import { ${dashToPascal(name)}UpdateUsecase } from '@/core/${name}/use-cases/${name}-update';
 import { CacheRedisModule } from '@/infra/cache/redis';
-import { PostgresConnectionName } from '@/infra/database';
-import { ${dashToPascal(name)}Schema } from '@/infra/database/postgres/schemas/${name}';
+import { ${dashToPascal(name)}PostgresModelRepository, ${dashToPascal(name)}Schema, TypeOrm${dashToPascal(name)}Module } from '@/infra/database/postgres/schemas/${name}';
 import { ILoggerAdapter, LoggerModule } from '@/infra/logger';
 import { TokenLibModule } from '@/libs/token';
 
@@ -28,12 +24,12 @@ import { ${dashToPascal(name)}Controller } from './controller';
 import { ${dashToPascal(name)}Repository } from './repository';
 
 @Module({
-  imports: [TokenLibModule, LoggerModule, CacheRedisModule, TypeOrmModule.forFeature([${dashToPascal(name)}Schema], PostgresConnectionName.POSTGRES)],
+  imports: [TokenLibModule, LoggerModule, CacheRedisModule, TypeOrm${dashToPascal(name)}Module],
   controllers: [${dashToPascal(name)}Controller],
   providers: [
     {
       provide: I${dashToPascal(name)}Repository,
-      useFactory: (repository: Repository<${dashToPascal(name)}Schema & ${dashToPascal(name)}Entity>) => {
+      useFactory: (repository: ${dashToPascal(name)}PostgresModelRepository) => {
         return new ${dashToPascal(name)}Repository(repository);
       },
       inject: [new ${dashToPascal(name)}Schema().repository()]

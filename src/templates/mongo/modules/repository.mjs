@@ -2,19 +2,17 @@ import { dashToPascal } from '../../../textUtils.mjs'
 
 const getModuleRepository = (name) => `import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { PaginateModel } from 'mongoose';
 
 import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
 import { I${dashToPascal(name)}Repository } from '@/core/${name}/repository/${name}';
 import { ${dashToPascal(name)}ListInput, ${dashToPascal(name)}ListOutput } from '@/core/${name}/use-cases/${name}-list';
-import { ${dashToPascal(name)}, ${dashToPascal(name)}Document } from '@/infra/database/mongo/schemas/${name}';
+import { ${dashToPascal(name)}, ${dashToPascal(name)}MongoModel, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
 import { MongoRepository } from '@/infra/repository';
 import { SearchTypeEnum, TransformMongooseSearch, TransformSort } from '@/utils/decorators';
-import { MongoRepositoryModelSessionType } from '@/utils/mongoose';
 
 @Injectable()
-export class ${dashToPascal(name)}Repository extends MongoRepository<${dashToPascal(name)}Document, ${dashToPascal(name)}Entity> implements I${dashToPascal(name)}Repository {
-  constructor(@InjectModel(${dashToPascal(name)}.name) readonly entity: MongoRepositoryModelSessionType<PaginateModel<${dashToPascal(name)}Document>>) {
+export class ${dashToPascal(name)}Repository extends MongoRepository<${dashToPascal(name)}MongoModel, ${dashToPascal(name)}Entity> implements I${dashToPascal(name)}Repository {
+  constructor(@InjectModel(${dashToPascal(name)}.name) readonly entity: ${dashToPascal(name)}MongoModelRepository) {
     super(entity, ${dashToPascal(name)}Entity);
   }
 

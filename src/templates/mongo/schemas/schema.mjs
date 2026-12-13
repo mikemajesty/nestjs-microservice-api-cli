@@ -7,9 +7,11 @@ import mongoose, { Document, PaginateModel, Schema as MongooseSchema } from 'mon
 import paginate from 'mongoose-paginate-v2';
 
 import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
+import type { MongoRepositoryModelSessionType } from '@/utils/mongoose';
 import { IMongoSchema } from '@/utils/types';
 
-export type ${dashToPascal(name)}Document = Document & ${dashToPascal(name)}Entity;
+export type ${dashToPascal(name)}MongoModel = Document & ${dashToPascal(name)}Entity;
+export type ${dashToPascal(name)}MongoModelRepository = MongoRepositoryModelSessionType<PaginateModel<${dashToPascal(name)}MongoModel>>;
 
 @Schema({
   collection: '${pluralize(name)}',
@@ -18,7 +20,7 @@ export type ${dashToPascal(name)}Document = Document & ${dashToPascal(name)}Enti
   toJSON: { virtuals: true },
   toObject: { virtuals: true }
 })
-export class ${dashToPascal(name)} implements IMongoSchema<${dashToPascal(name)}Document> {
+export class ${dashToPascal(name)} implements IMongoSchema<${dashToPascal(name)}MongoModel> {
   @Prop({ type: String })
   _id!: string;
 
@@ -28,10 +30,8 @@ export class ${dashToPascal(name)} implements IMongoSchema<${dashToPascal(name)}
   @Prop({ type: Date, default: null })
   deletedAt!: Date;
 
-  repository(connection: mongoose.Connection): PaginateModel<${dashToPascal(name)}Document> {
-    type Model = PaginateModel<${dashToPascal(name)}Document>;
-
-    const repository = connection.model<${dashToPascal(name)}Document, Model>(this.constructor.name, ${dashToPascal(name)}Schema as MongooseSchema);
+  repository(connection: mongoose.Connection): ${dashToPascal(name)}MongoModelRepository {
+    const repository = connection.model<${dashToPascal(name)}MongoModel, PaginateModel<${dashToPascal(name)}MongoModel>>(this.constructor.name, ${dashToPascal(name)}Schema as MongooseSchema);
     return repository;
   }
 }

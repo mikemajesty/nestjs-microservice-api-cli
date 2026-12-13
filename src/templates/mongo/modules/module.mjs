@@ -2,7 +2,7 @@ import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 
 const getModule = (name) => `import { Module } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
-import { Connection, PaginateModel } from 'mongoose';
+import { Connection } from 'mongoose';
 
 import { I${dashToPascal(name)}Repository } from '@/core/${name}/repository/${name}';
 import { ${dashToPascal(name)}CreateUsecase } from '@/core/${name}/use-cases/${name}-create';
@@ -12,10 +12,9 @@ import { ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${nam
 import { ${dashToPascal(name)}UpdateUsecase } from '@/core/${name}/use-cases/${name}-update';
 import { CacheRedisModule } from '@/infra/cache/redis';
 import { MongoConnectionName } from '@/infra/database';
-import { ${dashToPascal(name)}, ${dashToPascal(name)}Document } from '@/infra/database/mongo/schemas/${name}';
+import { ${dashToPascal(name)}, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
 import { ILoggerAdapter, LoggerModule } from '@/infra/logger';
 import { TokenLibModule } from '@/libs/token';
-import { MongoRepositoryModelSessionType } from '@/utils/mongoose';
 
 import {
   I${dashToPascal(name)}Create,
@@ -34,7 +33,7 @@ import { ${dashToPascal(name)}Repository } from './repository';
     {
       provide: I${dashToPascal(name)}Repository,
       useFactory: async (connection: Connection) => {
-        const repository: MongoRepositoryModelSessionType<PaginateModel<${dashToPascal(name)}Document>> = new ${dashToPascal(name)}().repository(connection);
+        const repository: ${dashToPascal(name)}MongoModelRepository = new ${dashToPascal(name)}().repository(connection);
 
         repository.connection = connection;
 
@@ -43,7 +42,7 @@ import { ${dashToPascal(name)}Repository } from './repository';
 
         return new ${dashToPascal(name)}Repository(repository);
       },
-      inject: [getConnectionToken(MongoConnectionName.MONGO)]
+      inject: [getConnectionToken(MongoConnectionName.PRIMARY)]
     },
     {
       provide: I${dashToPascal(name)}Create,
