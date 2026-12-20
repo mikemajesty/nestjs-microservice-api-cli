@@ -8,7 +8,7 @@ import { getModuleInfa } from './templates/infra/module.mjs';
 import { getServiceInfra } from './templates/infra/service.mjs';
 import { getTypesInfra } from './templates/infra/types.mjs';
 import { getIndexLib } from './templates/libs/index.mjs';
-import { getLibsTypes } from './templates/libs/types.mjs';
+import { getTypesLibs } from './templates/libs/types.mjs';
 import { getAdapterLib } from './templates/libs/adapter.mjs';
 import { getModuleLib } from './templates/libs/module.mjs';
 import { getServiceLib } from './templates/libs/service.mjs';
@@ -556,7 +556,7 @@ const createLib = async (name) => {
     trackFile(`libs/${name}/adapter.ts`, 'libs');
     fs.writeFileSync(`${dirRoot}/index.ts`, getIndexLib())
     trackFile(`libs/${name}/index.ts`, 'libs');
-    fs.writeFileSync(`${dirRoot}/types.ts`, getLibsTypes())
+    fs.writeFileSync(`${dirRoot}/types.ts`, getTypesLibs(name))
     trackFile(`libs/${name}/types.ts`, 'libs');
     fs.writeFileSync(`${dirRoot}/module.ts`, getModuleLib(name))
     trackFile(`libs/${name}/module.ts`, 'libs');

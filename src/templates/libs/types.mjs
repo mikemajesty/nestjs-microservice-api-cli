@@ -1,6 +1,6 @@
 import { dashToPascal } from "../../textUtils.mjs"
 
-const getLibsTypes = (name) => `import { InferSchema, Schema } from '@/utils/schema';
+const getTypesLibs = (name) => `import { InferSchema, Schema } from '@/utils/schema';
 
 export const ${dashToPascal(name)}GetSchema = Schema.object({ name: Schema.string().trim() })
 
@@ -9,5 +9,5 @@ export type ${dashToPascal(name)}GetOutput = { message: string };
 `
 
 export {
-  getLibsTypes
+  getTypesLibs
 }
