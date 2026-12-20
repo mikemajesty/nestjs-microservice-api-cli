@@ -1,7 +1,7 @@
 
-const getIndexLib = (name) => `export * from './adapter';
+const getIndexLib = () => `export * from './adapter';
 export * from './module';
-export * from './service';
+export * from './types';
 `
 
 export {

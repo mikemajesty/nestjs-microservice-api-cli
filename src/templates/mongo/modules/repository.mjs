@@ -7,7 +7,7 @@ import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
 import { I${dashToPascal(name)}Repository } from '@/core/${name}/repository/${name}';
 import { ${dashToPascal(name)}ListInput, ${dashToPascal(name)}ListOutput } from '@/core/${name}/use-cases/${name}-list';
 import { ${dashToPascal(name)}, ${dashToPascal(name)}MongoModel, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
-import { MongoRepository } from '@/infra/repository';
+import { MongoRepository } from '@/infra/repository/mongo';
 import { SearchTypeEnum, TransformMongooseSearch, TransformSort } from '@/utils/decorators';
 
 @Injectable()

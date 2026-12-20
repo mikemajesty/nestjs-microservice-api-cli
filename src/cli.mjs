@@ -6,7 +6,9 @@ import infraAdapter from './templates/infra/adapter.mjs';
 const { getAdapterInfra } = infraAdapter;
 import { getModuleInfa } from './templates/infra/module.mjs';
 import { getServiceInfra } from './templates/infra/service.mjs';
+import { getTypesInfra } from './templates/infra/types.mjs';
 import { getIndexLib } from './templates/libs/index.mjs';
+import { getLibsTypes } from './templates/libs/types.mjs';
 import { getAdapterLib } from './templates/libs/adapter.mjs';
 import { getModuleLib } from './templates/libs/module.mjs';
 import { getServiceLib } from './templates/libs/service.mjs';
@@ -517,12 +519,16 @@ const createInfra = async (name) => {
 
     fs.writeFileSync(`${dirRoot}/adapter.ts`, getAdapterInfra(name))
     trackFile(`infra/${name}/adapter.ts`, 'infra');
-    fs.writeFileSync(`${dirRoot}/index.ts`, getIndexInfra(name))
+    fs.writeFileSync(`${dirRoot}/index.ts`, getIndexInfra())
     trackFile(`infra/${name}/index.ts`, 'infra');
     fs.writeFileSync(`${dirRoot}/module.ts`, getModuleInfa(name))
     trackFile(`infra/${name}/module.ts`, 'infra');
     fs.writeFileSync(`${dirRoot}/service.ts`, getServiceInfra(name))
     trackFile(`infra/${name}/service.ts`, 'infra');
+    fs.writeFileSync(`${dirRoot}/types.ts`, getTypesInfra(name))
+    trackFile(`infra/${name}/types.ts`, 'infra');
+
+    
 
     return `${name}`
   } catch (error) {
@@ -548,8 +554,10 @@ const createLib = async (name) => {
 
     fs.writeFileSync(`${dirRoot}/adapter.ts`, getAdapterLib(name))
     trackFile(`libs/${name}/adapter.ts`, 'libs');
-    fs.writeFileSync(`${dirRoot}/index.ts`, getIndexLib(name))
+    fs.writeFileSync(`${dirRoot}/index.ts`, getIndexLib())
     trackFile(`libs/${name}/index.ts`, 'libs');
+    fs.writeFileSync(`${dirRoot}/types.ts`, getLibsTypes())
+    trackFile(`libs/${name}/types.ts`, 'libs');
     fs.writeFileSync(`${dirRoot}/module.ts`, getModuleLib(name))
     trackFile(`libs/${name}/module.ts`, 'libs');
     fs.writeFileSync(`${dirRoot}/service.ts`, getServiceLib(name))

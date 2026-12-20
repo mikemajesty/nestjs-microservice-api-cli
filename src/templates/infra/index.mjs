@@ -1,6 +1,6 @@
-const getIndexInfra = (name) => `export * from './adapter';
+const getIndexInfra = () => `export * from './adapter';
 export * from './module';
-export * from './service';
+export * from './types';
 `
 
 export {

@@ -10,9 +10,6 @@ import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
 import type { MongoRepositoryModelSessionType } from '@/utils/mongoose';
 import { IMongoSchema } from '@/utils/types';
 
-export type ${dashToPascal(name)}MongoModel = Document & ${dashToPascal(name)}Entity;
-export type ${dashToPascal(name)}MongoModelRepository = MongoRepositoryModelSessionType<PaginateModel<${dashToPascal(name)}MongoModel>>;
-
 @Schema({
   collection: '${pluralize(name)}',
   autoIndex: true,
@@ -47,6 +44,9 @@ ${dashToPascal(name)}Schema.virtual('id').get(function () {
 });
 
 export { ${dashToPascal(name)}Schema };
+
+export type ${dashToPascal(name)}MongoModel = Document & ${dashToPascal(name)}Entity;
+export type ${dashToPascal(name)}MongoModelRepository = MongoRepositoryModelSessionType<PaginateModel<${dashToPascal(name)}MongoModel>>;
 `
 
 export {
