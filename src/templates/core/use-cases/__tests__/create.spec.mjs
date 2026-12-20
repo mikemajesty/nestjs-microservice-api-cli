@@ -7,7 +7,7 @@ import { I${dashToPascal(name)}Create } from '@/modules/${name}/interfaces';
 import { ApiInternalServerException } from '@/utils/exception';
 import { TestUtils } from '@/utils/test/utils';
 
-import { ZodExceptionIssue, Schema } from '@/utils/schema';
+import { Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 import { ${dashToPascal(name)}CreateInput, ${dashToPascal(name)}CreateUsecase } from '../${name}-create';
@@ -38,7 +38,7 @@ describe(${dashToPascal(name)}CreateUsecase.name, () => {
   test('when no input is specified, should expect an error', async () => {
     await TestUtils.expectZodError(
       () => usecase.execute({} as ${dashToPascal(name)}CreateInput),
-      (issues: ZodExceptionIssue[]) => {
+      (issues) => {
         expect(issues).toEqual([
           {
             message: 'Invalid input: expected string, received undefined',

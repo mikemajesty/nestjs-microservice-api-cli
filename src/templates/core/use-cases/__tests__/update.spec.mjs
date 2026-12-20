@@ -8,7 +8,7 @@ import { I${dashToPascal(name)}Update } from '@/modules/${name}/interfaces';
 import { ApiNotFoundException } from '@/utils/exception';
 import { MockUtils, TestUtils } from '@/utils/test';
 
-import { ZodExceptionIssue, Schema } from '@/utils/schema';
+import { Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 import { ${dashToPascal(name)}UpdateInput, ${dashToPascal(name)}UpdateUsecase } from '../${name}-update';
@@ -39,7 +39,7 @@ describe(${dashToPascal(name)}UpdateUsecase.name, () => {
   test('when no input is specified, should expect an error', async () => {
     await TestUtils.expectZodError(
       () => usecase.execute({} as ${dashToPascal(name)}UpdateInput),
-      (issues: ZodExceptionIssue[]) => {
+      (issues) => {
         expect(issues).toEqual([
           {
             message: 'Invalid input: expected string, received undefined',
@@ -52,8 +52,8 @@ describe(${dashToPascal(name)}UpdateUsecase.name, () => {
 
   const input = Schema.mock(${dashToPascal(name)}EntitySchema).generate({
     overrides: {
-      updatedAt: null,
-      createdAt: null,
+      updatedAt: undefined,
+      createdAt: undefined,
       deletedAt: null
     },
     factory: (data) => new ${dashToPascal(name)}Entity(data)

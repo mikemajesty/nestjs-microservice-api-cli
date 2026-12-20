@@ -5,17 +5,11 @@ import { InferSchema, Schema } from '@/utils/schema';
 
 const ID = Schema.uuid();
 const Name = Schema.string().trim().min(1).max(200);
-const CreatedAt = Schema.date().nullish();
-const UpdatedAt = Schema.date().nullish();
-const DeletedAt = Schema.date().nullish();
 
 export const ${dashToPascal(name)}EntitySchema = Schema.object({
   id: ID,
-  name: Name,
-  createdAt: CreatedAt,
-  updatedAt: UpdatedAt,
-  deletedAt: DeletedAt
-});
+  name: Name
+}).extend(Schema.EntityFields);
 
 type ${dashToPascal(name)} = InferSchema<typeof ${dashToPascal(name)}EntitySchema>;
 
