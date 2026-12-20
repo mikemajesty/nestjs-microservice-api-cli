@@ -12,7 +12,7 @@ export class ${dashToPascal(name)}Service implements I${dashToPascal(name)}Adapt
   @ValidateSchema(${dashToPascal(name)}GetSchema)
   get(input: ${dashToPascal(name)}GetInput): ${dashToPascal(name)}GetOutput {
      return {
-      message: 'Hey ${input.name}! 👋 Your ${dashToPascal(name)} infra module is up and running. Time to build something great!'
+        message: \`Hey \${input.name}! 👋 Your ${dashToPascal(name)} infra module is up and running. Time to build something great!\`
     }
   }
 }
