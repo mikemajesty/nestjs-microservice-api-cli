@@ -2,7 +2,7 @@ import { dashToPascal } from "../../../textUtils.mjs"
 
 const getCoreSingleUsecaseCreate = (name) => `import { ValidateSchema } from '@/utils/decorators';
 import { InferSchema, Schema } from '@/utils/schema';
-import { IUsecase } from '@/utils/usecase';
+import { IUsecase } from '@/utils/domain/usecase';
 
 export const ${dashToPascal(name)}RenameSchema = Schema.object({ id: Schema.string() });
 

@@ -5,7 +5,7 @@ import { ValidateSchema } from '@/utils/decorators';
 import { PaginationInput, PaginationOutput, PaginationSchema } from '@/utils/pagination';
 import { SearchSchema } from '@/utils/search';
 import { SortSchema } from '@/utils/sort';
-import { IUsecase } from '@/utils/usecase';
+import { IUsecase } from '@/utils/domain/usecase';
 import { Schema } from '@/utils/schema';
 
 import { I${dashToPascal(name)}Repository } from '../repository/${name}';

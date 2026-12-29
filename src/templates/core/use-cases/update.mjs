@@ -4,7 +4,7 @@ const getCoreUsecaseUpdate = (name) => `import { I${dashToPascal(name)}Repositor
 import { ILoggerAdapter } from '@/infra/logger';
 import { ValidateSchema } from '@/utils/decorators';
 import { ApiNotFoundException } from '@/utils/exception';
-import { IUsecase } from '@/utils/usecase';
+import { IUsecase } from '@/utils/domain/usecase';
 import { InferSchema } from '@/utils/schema';
 
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../entity/${name}';

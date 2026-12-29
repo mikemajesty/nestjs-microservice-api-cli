@@ -3,7 +3,7 @@ import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 const getCoreUsecaseCreate = (name) => `import { CreatedModel } from '@/infra/repository';
 import { ValidateSchema } from '@/utils/decorators';
 import { UUIDUtils } from '@/utils/uuid';
-import { IUsecase } from '@/utils/usecase';
+import { IUsecase } from '@/utils/domain/usecase';
 import { InferSchema } from '@/utils/schema';
 
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../entity/${name}';
