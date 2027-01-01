@@ -6,7 +6,7 @@ const getCoreUsecaseListTest = (name) => `import { Test } from '@nestjs/testing'
 
 import { ${dashToPascal(name)}ListOutput, ${dashToPascal(name)}ListSchema, ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${name}-list';
 import { I${dashToPascal(name)}List } from '@/modules/${name}/interfaces';
-import { TestUtils } from '@/utils/test/utils';
+import { MockUtils } from '@/utils/test/utils';
 
 import { Schema } from '@/utils/schema'
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
@@ -20,11 +20,11 @@ describe(${dashToPascal(name)}ListUsecase.name, () => {
     const app = await Test.createTestingModule({
       imports: [],
       providers: [
-        TestUtils.mockProvider(I${dashToPascal(name)}Repository),
+        MockUtils.mockProvider(I${dashToPascal(name)}Repository),
         {
           provide: I${dashToPascal(name)}List,
           useFactory: (${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) => {
-            return new ${dashToPascal(name)}ListUsecase(${snakeToCamel(name)}Repository);
+            return new ${dashToPascal(name)}ListUsecase({ repository: ${snakeToCamel(name)}Repository });
           },
           inject: [I${dashToPascal(name)}Repository]
         }
@@ -46,7 +46,7 @@ describe(${dashToPascal(name)}ListUsecase.name, () => {
 
   test('when ${pluralize(snakeToCamel(name))} are found, should expect an user list', async () => {
     const output = { docs, page: 1, limit: 1, total: 1 };
-    repository.paginate = TestUtils.mockResolvedValue<${dashToPascal(name)}ListOutput>(output);
+    repository.paginate = MockUtils.mockResolvedValue<${dashToPascal(name)}ListOutput>(output);
 
     await expect(usecase.execute(input)).resolves.toEqual({
       docs: output.docs,
@@ -58,7 +58,7 @@ describe(${dashToPascal(name)}ListUsecase.name, () => {
 
   test('when ${pluralize(snakeToCamel(name))} not found, should expect an empty list', async () => {
     const output = { docs, page: 1, limit: 1, total: 1 };
-    repository.paginate = TestUtils.mockResolvedValue<${dashToPascal(name)}ListOutput>(output);
+    repository.paginate = MockUtils.mockResolvedValue<${dashToPascal(name)}ListOutput>(output);
 
     await expect(usecase.execute(input)).resolves.toEqual(output);
   });

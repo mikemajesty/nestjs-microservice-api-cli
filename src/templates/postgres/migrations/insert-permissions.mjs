@@ -14,8 +14,8 @@ import { RoleEnum } from '@/core/role/entity/role'
 import { UUIDUtils } from '@/utils/uuid'
 import { ObjectUtils } from '@/utils/object'
 import { MigrationInterface, QueryDeepPartialEntity, QueryRunner } from 'typeorm'
-import { PermissionSchema } from '../schemas/permission'
-import { RoleSchema } from '../schemas/role'
+import { PermissionPostgresSchema } from '../schemas/permission'
+import { RolePostgresSchema } from '../schemas/role'
 
 export const ${permissionsVar} = [
 ${permissions.map(permission => `  '${permission}'`).join(',\n')}
@@ -27,11 +27,11 @@ export class ${className} implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     for (const permission of ${permissionsVar}) {
       const entity = new PermissionEntity({ id: UUIDUtils.v4(), name: permission })
-      await queryRunner.manager.insert(PermissionSchema, entity as QueryDeepPartialEntity<PermissionSchema>)
+      await queryRunner.manager.insert(PermissionPostgresSchema, entity as QueryDeepPartialEntity<PermissionPostgresSchema>)
     }
 
-    const roles = await queryRunner.manager.find(RoleSchema)
-    const permissions = await queryRunner.manager.find(PermissionSchema)
+    const roles = await queryRunner.manager.find(RolePostgresSchema)
+    const permissions = await queryRunner.manager.find(PermissionPostgresSchema)
 
     for (const roleName of ${rolesVar}) {
       const role = roles.find((r) => r.name === roleName)
@@ -47,7 +47,7 @@ export class ${className} implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     for (const permission of ${permissionsVar}) {
-      await queryRunner.manager.delete(PermissionSchema, { name: permission })
+      await queryRunner.manager.delete(PermissionPostgresSchema, { name: permission })
     }
   }
 }

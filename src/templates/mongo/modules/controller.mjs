@@ -37,7 +37,7 @@ export class ${dashToPascal(name)}Controller {
   @Version('1')
   @Permission('${name}:update')
   async update(@Req() { body, params }: ApiRequest): Promise<${dashToPascal(name)}UpdateOutput> {
-    return await this.updateUsecase.execute({ ...body, id: params.id } as ${dashToPascal(name)}UpdateInput);
+    return await this.updateUsecase.execute(body as ${dashToPascal(name)}UpdateInput, { id: String(params.id) });
   }
 
   @Get(':id')

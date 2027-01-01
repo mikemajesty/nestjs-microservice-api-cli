@@ -21,11 +21,11 @@ describe(${dashToPascal(name)}DeleteUsecase.name, () => {
     const app = await Test.createTestingModule({
       imports: [LoggerModule],
       providers: [
-        TestUtils.mockProvider(I${dashToPascal(name)}Repository),
+        MockUtils.mockProvider(I${dashToPascal(name)}Repository),
         {
           provide: I${dashToPascal(name)}Delete,
           useFactory: (${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) => {
-            return new ${dashToPascal(name)}DeleteUsecase(${snakeToCamel(name)}Repository);
+            return new ${dashToPascal(name)}DeleteUsecase({ repository: ${snakeToCamel(name)}Repository });
           },
           inject: [I${dashToPascal(name)}Repository]
         }
@@ -55,14 +55,14 @@ describe(${dashToPascal(name)}DeleteUsecase.name, () => {
   });
 
   test('when ${snakeToCamel(name)} not found, should expect an error', async () => {
-    repository.findById = TestUtils.mockResolvedValue<${dashToPascal(name)}Entity>(null);
+    repository.findById = MockUtils.mockResolvedValue<${dashToPascal(name)}Entity>(null);
 
     await expect(usecase.execute({ id: MockUtils.UUID() })).rejects.toThrow(ApiNotFoundException);
   });
 
   test('when ${snakeToCamel(name)} deleted successfully, should expect a ${snakeToCamel(name)} deleted', async () => {
-    repository.findById = TestUtils.mockResolvedValue<${dashToPascal(name)}Entity>(${snakeToCamel(name)}.clone());
-    repository.updateOne = TestUtils.mockResolvedValue<UpdatedModel>();
+    repository.findById = MockUtils.mockResolvedValue<${dashToPascal(name)}Entity>(${snakeToCamel(name)}.clone());
+    repository.updateOne = MockUtils.mockResolvedValue<UpdatedModel>();
 
     await expect(usecase.execute({ id: ${snakeToCamel(name)}.id })).resolves.toEqual({
       ...${snakeToCamel(name)}.toData(),

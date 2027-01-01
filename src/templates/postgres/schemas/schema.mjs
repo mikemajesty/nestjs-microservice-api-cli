@@ -2,8 +2,7 @@
 import pluralize from 'pluralize'
 import { dashToPascal } from '../../../textUtils.mjs'
 
-const getModuleSchema = (name) => `import { DynamicModule } from '@nestjs/common'
-import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm'
+const getModuleSchema = (name) => `import { getRepositoryToken } from '@nestjs/typeorm'
 import {
   BaseEntity,
   Column,
@@ -14,12 +13,12 @@ import {
   UpdateDateColumn
 } from 'typeorm';
 import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}'
-import { AnyFunction, IPostgresSchema } from '@/utils/types'
-import { PostgresConnectionName } from '../../types'
+import type { AnyFunction } from '@/utils/types'
+import { PostgresConnectionName, type IPostgresSchema } from '../../types'
 
 
 @Entity({ name: '${pluralize(name)}' })
-export class ${dashToPascal(name)}Schema extends BaseEntity implements IPostgresSchema {
+export class ${dashToPascal(name)}PostgresSchema extends BaseEntity implements IPostgresSchema {
   @Column({ type: 'uuid', primary: true })
   id!: string;
 
@@ -35,16 +34,14 @@ export class ${dashToPascal(name)}Schema extends BaseEntity implements IPostgres
   @DeleteDateColumn({ nullable: true })
   deletedAt!: Date;
 
+  connectionName = PostgresConnectionName.PRIMARY;
+
   repository(): AnyFunction | string {
-    return getRepositoryToken(${dashToPascal(name)}Schema, PostgresConnectionName.PRIMARY)
+    return getRepositoryToken(${dashToPascal(name)}PostgresSchema, this.connectionName)
   }
 }
-export type ${dashToPascal(name)}PostgresModel = ${dashToPascal(name)}Schema & ${dashToPascal(name)}Entity
+export type ${dashToPascal(name)}PostgresModel = ${dashToPascal(name)}PostgresSchema & ${dashToPascal(name)}Entity
 export type ${dashToPascal(name)}PostgresModelRepository = Repository<${dashToPascal(name)}PostgresModel>
-export const TypeOrm${dashToPascal(name)}Module: DynamicModule = TypeOrmModule.forFeature(
-  [${dashToPascal(name)}Schema],
-  PostgresConnectionName.PRIMARY
-)
 `
 
 export {

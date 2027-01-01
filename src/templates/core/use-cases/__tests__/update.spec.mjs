@@ -11,7 +11,7 @@ import { MockUtils, TestUtils } from '@/utils/test';
 import { Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
-import { ${dashToPascal(name)}UpdateInput, ${dashToPascal(name)}UpdateUsecase } from '../${name}-update';
+import { ${dashToPascal(name)}UpdateInput, ${dashToPascal(name)}UpdateParamsInput, ${dashToPascal(name)}UpdateUsecase } from '../${name}-update';
 
 describe(${dashToPascal(name)}UpdateUsecase.name, () => {
   let usecase: I${dashToPascal(name)}Update;
@@ -21,11 +21,11 @@ describe(${dashToPascal(name)}UpdateUsecase.name, () => {
     const app = await Test.createTestingModule({
       imports: [LoggerModule],
       providers: [
-        TestUtils.mockProvider(I${dashToPascal(name)}Repository),
+        MockUtils.mockProvider(I${dashToPascal(name)}Repository),
         {
           provide: I${dashToPascal(name)}Update,
           useFactory: (${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository, logger: ILoggerAdapter) => {
-            return new ${dashToPascal(name)}UpdateUsecase(${snakeToCamel(name)}Repository, logger);
+            return new ${dashToPascal(name)}UpdateUsecase({ repository: ${snakeToCamel(name)}Repository, logger });
           },
           inject: [I${dashToPascal(name)}Repository, ILoggerAdapter]
         }
@@ -38,14 +38,18 @@ describe(${dashToPascal(name)}UpdateUsecase.name, () => {
 
   test('when no input is specified, should expect an error', async () => {
     await TestUtils.expectZodError(
-      () => usecase.execute({} as ${dashToPascal(name)}UpdateInput),
+      () => usecase.execute({ name: '' } as ${dashToPascal(name)}UpdateInput, {} as ${dashToPascal(name)}UpdateParamsInput),
       (issues) => {
-        expect(issues).toEqual([
+        expect(issues).toEqual(expect.arrayContaining([
           {
-            message: 'Invalid input: expected string, received undefined',
-            path: TestUtils.nameOf<${dashToPascal(name)}UpdateInput>('id')
+            message: expect.any(String),
+            path: TestUtils.nameOf<${dashToPascal(name)}UpdateInput>('name')
+          },
+          {
+            message: expect.any(String),
+            path: TestUtils.nameOf<${dashToPascal(name)}UpdateParamsInput>('id')
           }
-        ]);
+        ]));
       }
     );
   });
@@ -60,16 +64,16 @@ describe(${dashToPascal(name)}UpdateUsecase.name, () => {
   });
 
   test('when ${snakeToCamel(name)} not found, should expect an error', async () => {
-    repository.findById = TestUtils.mockResolvedValue<${dashToPascal(name)}Entity>(null);
+    repository.findById = MockUtils.mockResolvedValue<${dashToPascal(name)}Entity>(null);
 
-    await expect(usecase.execute({ id: MockUtils.UUID() })).rejects.toThrow(ApiNotFoundException);
+    await expect(usecase.execute({ name: input.name }, { id: MockUtils.UUID() })).rejects.toThrow(ApiNotFoundException);
   });
 
   test('when ${snakeToCamel(name)} updated successfully, should expect a ${snakeToCamel(name)} updated', async () => {
-    repository.findById = TestUtils.mockResolvedValueOnce<${dashToPascal(name)}Entity>(input.clone()).mockResolvedValue(input.clone());
-    repository.updateOne = TestUtils.mockResolvedValue<UpdatedModel>();
+    repository.findById = MockUtils.mockResolvedValueOnce<${dashToPascal(name)}Entity>(input.clone()).mockResolvedValue(input.clone());
+    repository.updateOne = MockUtils.mockResolvedValue<UpdatedModel>();
 
-    await expect(usecase.execute({ id: MockUtils.UUID() })).resolves.toEqual(input.toData());
+    await expect(usecase.execute({ name: input.name }, { id: MockUtils.UUID() })).resolves.toEqual(input.toData());
   });
 });
 `

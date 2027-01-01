@@ -1,27 +1,38 @@
 import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 
 const getCoreUsecaseUpdate = (name) => `import { I${dashToPascal(name)}Repository } from '@/core/${name}/repository/${name}';
-import { ILoggerAdapter } from '@/infra/logger';
-import { ValidateSchema } from '@/utils/decorators';
+import type { ILoggerAdapter } from '@/infra/logger';
+import { ValidateSchema, WithErrorOperation } from '@/utils/decorators';
 import { ApiNotFoundException } from '@/utils/exception';
-import { IUsecase } from '@/utils/domain/usecase';
-import { InferSchema } from '@/utils/schema';
+import type { IUsecase } from '@/utils/domain/usecase';
+import type { InferSchema } from '@/utils/schema';
 
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../entity/${name}';
 
-export const ${dashToPascal(name)}UpdateSchema = ${dashToPascal(name)}EntitySchema.pick({
+export const ${dashToPascal(name)}UpdateSchema = ${dashToPascal(name)}EntitySchema.omit({
   id: true
-}).merge(${dashToPascal(name)}EntitySchema.omit({ id: true }).partial());
+}).partial();
 
+export const ${dashToPascal(name)}UpdateParamsSchema = ${dashToPascal(name)}EntitySchema.pick({
+  id: true
+});
+
+export type ${dashToPascal(name)}UpdateUsecaseArgs = {
+  readonly repository: I${dashToPascal(name)}Repository
+  readonly logger: ILoggerAdapter
+};
+
+@WithErrorOperation()
 export class ${dashToPascal(name)}UpdateUsecase implements IUsecase {
-  constructor(
-    private readonly ${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository,
-    private readonly loggerService: ILoggerAdapter
-  ) {}
+  private readonly args: ${dashToPascal(name)}UpdateUsecaseArgs;
 
-  @ValidateSchema(${dashToPascal(name)}UpdateSchema)
-  async execute(input: ${dashToPascal(name)}UpdateInput): Promise<${dashToPascal(name)}UpdateOutput> {
-    const ${snakeToCamel(name)} = await this.${snakeToCamel(name)}Repository.findById(input.id);
+  constructor(args: ${dashToPascal(name)}UpdateUsecaseArgs) {
+    this.args = args;
+  }
+
+  @ValidateSchema(${dashToPascal(name)}UpdateSchema, ${dashToPascal(name)}UpdateParamsSchema)
+  async execute(input: ${dashToPascal(name)}UpdateInput, params: ${dashToPascal(name)}UpdateParamsInput): Promise<${dashToPascal(name)}UpdateOutput> {
+    const ${snakeToCamel(name)} = await this.args.repository.findById(params.id);
 
     if (!${snakeToCamel(name)}) {
       throw new ApiNotFoundException();
@@ -29,17 +40,18 @@ export class ${dashToPascal(name)}UpdateUsecase implements IUsecase {
 
     ${snakeToCamel(name)}.merge(input);
 
-    await this.${snakeToCamel(name)}Repository.updateOne({ id: ${snakeToCamel(name)}.id }, ${snakeToCamel(name)}.toData());
+    await this.args.repository.updateOne({ id: params.id }, ${snakeToCamel(name)}.toData());
 
-    this.loggerService.info({ message: '${snakeToCamel(name)} updated.', metadata: { ${snakeToCamel(name)}: input } });
+    this.args.logger.info({ message: '${snakeToCamel(name)} updated.', metadata: { ${snakeToCamel(name)}: input } });
 
-    const updated = await this.${snakeToCamel(name)}Repository.findById(${snakeToCamel(name)}.id);
+    const updated = await this.args.repository.findById(${snakeToCamel(name)}.id);
 
     return updated!.toData();
   }
 }
 
 export type ${dashToPascal(name)}UpdateInput = InferSchema<typeof ${dashToPascal(name)}UpdateSchema>;
+export type ${dashToPascal(name)}UpdateParamsInput = InferSchema<typeof ${dashToPascal(name)}UpdateParamsSchema>;
 export type ${dashToPascal(name)}UpdateOutput = ${dashToPascal(name)}Entity;
 `
 

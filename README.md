@@ -217,35 +217,83 @@ Examples:
 
 ### Entity
 ```typescript
-export class ProductEntity extends BaseEntity {
-  name: string;
+import { BaseEntity } from '@/utils/domain';
+import { InferSchema, Schema } from '@/utils/schema';
 
-  constructor(input: ProductEntityInput) {
-    super();
-    this.name = input.name;
-    this.validate();
+const ID = Schema.uuid();
+const Name = Schema.string().trim().min(1).max(200);
+
+export const ProductEntitySchema = Schema.object({
+  id: ID,
+  name: Name
+}).extend(Schema.EntityFields);
+
+type Product = InferSchema<typeof ProductEntitySchema>;
+
+export class ProductEntity extends BaseEntity<ProductEntity>() {
+  readonly name!: Product['name'];
+
+  constructor(entity: Product) {
+    super(ProductEntitySchema);
+    this.validate(entity);
     this.ensureID();
-  }
-
-  validate() {
-    const validation = ProductEntitySchema.safeParse(this);
-    if (!validation.success) return validation.error;
   }
 }
 ```
 
 ### Use Case
 ```typescript
-export class ProductCreateUsecase {
-  constructor(private readonly repository: IProductRepository) {}
+import type { CreatedModel } from '@/infra/repository';
+import { ValidateSchema, WithErrorOperation } from '@/utils/decorators';
+import { UUIDUtils } from '@/utils/uuid';
+import type { IUsecase } from '@/utils/domain/usecase';
+import { type InferSchema } from '@/utils/schema';
 
-  async execute(input: ProductCreateInput): Promise<ProductEntity> {
-    const entity = new ProductEntity(input);
-    await this.repository.create(entity);
-    return entity.toObject();
+import { ProductEntity, ProductEntitySchema } from '../entity/product';
+import { IProductRepository } from '../repository/product';
+
+export const ProductCreateSchema = ProductEntitySchema.pick({
+  name: true
+});
+
+export type ProductCreateUsecaseArgs = {
+  readonly repository: IProductRepository
+};
+
+@WithErrorOperation()
+export class ProductCreateUsecase implements IUsecase {
+  private readonly args: ProductCreateUsecaseArgs;
+
+  constructor(args: ProductCreateUsecaseArgs) {
+    this.args = args;
+  }
+
+  @ValidateSchema(ProductCreateSchema)
+  async execute(input: ProductCreateInput): Promise<ProductCreateOutput> {
+    const entity = new ProductEntity({ id: UUIDUtils.v4(), ...input });
+    const created = await this.args.repository.create(entity.toData());
+    return created;
   }
 }
+
+export type ProductCreateInput = InferSchema<typeof ProductCreateSchema>;
+export type ProductCreateOutput = CreatedModel;
 ```
+
+Generated use cases use a `{ClassName}UsecaseArgs` type and keep the constructor
+arguments in `private readonly args`, including when there is currently one
+dependency. `@WithErrorOperation()` adds the use-case operation to errors that
+do not already identify one.
+
+Generated Mongo schemas are named `{Name}Mongo` (with the Mongoose schema
+exported as `{Name}MongoSchema`); PostgreSQL entities are named
+`{Name}PostgresSchema`. The schema exposes its `connectionName`, and the
+consuming module uses it when registering the entity with
+`TypeOrmModule.forFeature`.
+
+Generated E2E tests use `AuthTestContext` for the shared PostgreSQL, Redis,
+authentication, and fixture setup. Mongo-backed tests own and close their
+additional `TestMongoContainer`; the auth context does not manage Mongo.
 
 ### Controller
 ```typescript

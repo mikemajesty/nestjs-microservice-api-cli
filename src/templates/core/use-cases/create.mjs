@@ -1,10 +1,10 @@
 import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 
-const getCoreUsecaseCreate = (name) => `import { CreatedModel } from '@/infra/repository';
-import { ValidateSchema } from '@/utils/decorators';
+const getCoreUsecaseCreate = (name) => `import type { CreatedModel } from '@/infra/repository';
+import { ValidateSchema, WithErrorOperation } from '@/utils/decorators';
 import { UUIDUtils } from '@/utils/uuid';
-import { IUsecase } from '@/utils/domain/usecase';
-import { InferSchema } from '@/utils/schema';
+import type { IUsecase } from '@/utils/domain/usecase';
+import type { InferSchema } from '@/utils/schema';
 
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../repository/${name}';
@@ -13,14 +13,23 @@ export const ${dashToPascal(name)}CreateSchema = ${dashToPascal(name)}EntitySche
   name: true
 });
 
+export type ${dashToPascal(name)}CreateUsecaseArgs = {
+  readonly repository: I${dashToPascal(name)}Repository
+};
+
+@WithErrorOperation()
 export class ${dashToPascal(name)}CreateUsecase implements IUsecase {
-  constructor(private readonly ${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) {}
+  private readonly args: ${dashToPascal(name)}CreateUsecaseArgs;
+
+  constructor(args: ${dashToPascal(name)}CreateUsecaseArgs) {
+    this.args = args;
+  }
 
   @ValidateSchema(${dashToPascal(name)}CreateSchema)
   async execute(input: ${dashToPascal(name)}CreateInput): Promise<${dashToPascal(name)}CreateOutput> {
     const entity = new ${dashToPascal(name)}Entity({ id: UUIDUtils.v4(), ...input });
 
-    const created = await this.${snakeToCamel(name)}Repository.create(entity.toData());
+    const created = await this.args.repository.create(entity.toData());
 
     return created;
   }

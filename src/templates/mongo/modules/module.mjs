@@ -11,8 +11,7 @@ import { ${dashToPascal(name)}GetByIdUsecase } from '@/core/${name}/use-cases/${
 import { ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${name}-list';
 import { ${dashToPascal(name)}UpdateUsecase } from '@/core/${name}/use-cases/${name}-update';
 import { CacheRedisModule } from '@/infra/cache/redis';
-import { MongoConnectionName } from '@/infra/database';
-import { ${dashToPascal(name)}, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
+import { ${dashToPascal(name)}Mongo, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
 import { ILoggerAdapter, LoggerModule } from '@/infra/logger';
 import { TokenLibModule } from '@/libs/token';
 
@@ -26,6 +25,8 @@ import {
 import { ${dashToPascal(name)}Controller } from './controller';
 import { ${dashToPascal(name)}Repository } from './repository';
 
+const schema = new ${dashToPascal(name)}Mongo();
+
 @Module({
   imports: [TokenLibModule, LoggerModule, CacheRedisModule],
   controllers: [${dashToPascal(name)}Controller],
@@ -33,40 +34,40 @@ import { ${dashToPascal(name)}Repository } from './repository';
     {
       provide: I${dashToPascal(name)}Repository,
       useFactory: async (connection: Connection) => {
-        const repository: ${dashToPascal(name)}MongoModelRepository = new ${dashToPascal(name)}().repository(connection);
+        const repository: ${dashToPascal(name)}MongoModelRepository = schema.repository(connection);
 
         repository.connection = connection;
 
         // use if you not want transaction
-        // const repository = new ${dashToPascal(name)}().repository(connection);
+        // const repository = schema.repository(connection);
 
         return new ${dashToPascal(name)}Repository(repository);
       },
-      inject: [getConnectionToken(MongoConnectionName.PRIMARY)]
+      inject: [getConnectionToken(schema.connectionName)]
     },
     {
       provide: I${dashToPascal(name)}Create,
-      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}CreateUsecase(repository),
+      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}CreateUsecase({ repository }),
       inject: [I${dashToPascal(name)}Repository]
     },
     {
       provide: I${dashToPascal(name)}Update,
-      useFactory: (logger: ILoggerAdapter, repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}UpdateUsecase(repository, logger),
+      useFactory: (logger: ILoggerAdapter, repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}UpdateUsecase({ repository, logger }),
       inject: [ILoggerAdapter, I${dashToPascal(name)}Repository]
     },
     {
       provide: I${dashToPascal(name)}GetById,
-      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}GetByIdUsecase(repository),
+      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}GetByIdUsecase({ repository }),
       inject: [I${dashToPascal(name)}Repository]
     },
     {
       provide: I${dashToPascal(name)}List,
-      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}ListUsecase(repository),
+      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}ListUsecase({ repository }),
       inject: [I${dashToPascal(name)}Repository]
     },
     {
       provide: I${dashToPascal(name)}Delete,
-      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}DeleteUsecase(repository),
+      useFactory: (repository: I${dashToPascal(name)}Repository) => new ${dashToPascal(name)}DeleteUsecase({ repository }),
       inject: [I${dashToPascal(name)}Repository]
     }
   ],

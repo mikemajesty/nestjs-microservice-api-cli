@@ -18,11 +18,11 @@ describe(${dashToPascal(name)}GetByIdUsecase.name, () => {
   beforeEach(async () => {
     const app = await Test.createTestingModule({
       providers: [
-        TestUtils.mockProvider(I${dashToPascal(name)}Repository),
+        MockUtils.mockProvider(I${dashToPascal(name)}Repository),
         {
           provide: I${dashToPascal(name)}GetById,
           useFactory: (${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) => {
-            return new ${dashToPascal(name)}GetByIdUsecase(${snakeToCamel(name)}Repository);
+            return new ${dashToPascal(name)}GetByIdUsecase({ repository: ${snakeToCamel(name)}Repository });
           },
           inject: [I${dashToPascal(name)}Repository]
         }
@@ -48,7 +48,7 @@ describe(${dashToPascal(name)}GetByIdUsecase.name, () => {
   });
 
   test('when ${snakeToCamel(name)} not found, should expect an error', async () => {
-    repository.findById = TestUtils.mockResolvedValue<${dashToPascal(name)}Entity>(null);
+    repository.findById = MockUtils.mockResolvedValue<${dashToPascal(name)}Entity>(null);
 
     await expect(usecase.execute({ id: MockUtils.UUID() })).rejects.toThrow(ApiNotFoundException);
   });
@@ -58,7 +58,7 @@ describe(${dashToPascal(name)}GetByIdUsecase.name, () => {
   });
 
   test('when ${snakeToCamel(name)} found, should expect a ${snakeToCamel(name)} found', async () => {
-    repository.findById = TestUtils.mockResolvedValue<${dashToPascal(name)}Entity>(${snakeToCamel(name)}.clone());
+    repository.findById = MockUtils.mockResolvedValue<${dashToPascal(name)}Entity>(${snakeToCamel(name)}.clone());
 
     await expect(usecase.execute({ id: ${snakeToCamel(name)}.id })).resolves.toEqual(${snakeToCamel(name)}.toData());
   });

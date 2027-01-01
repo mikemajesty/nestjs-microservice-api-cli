@@ -4,7 +4,7 @@ const getModuleAdapter = (name) => `import { ${dashToPascal(name)}CreateInput, $
 import { ${dashToPascal(name)}DeleteInput, ${dashToPascal(name)}DeleteOutput } from '@/core/${name}/use-cases/${name}-delete';
 import { ${dashToPascal(name)}GetByIdInput, ${dashToPascal(name)}GetByIdOutput } from '@/core/${name}/use-cases/${name}-get-by-id';
 import { ${dashToPascal(name)}ListInput, ${dashToPascal(name)}ListOutput } from '@/core/${name}/use-cases/${name}-list';
-import { ${dashToPascal(name)}UpdateInput, ${dashToPascal(name)}UpdateOutput } from '@/core/${name}/use-cases/${name}-update';
+import { ${dashToPascal(name)}UpdateInput, ${dashToPascal(name)}UpdateOutput, ${dashToPascal(name)}UpdateParamsInput } from '@/core/${name}/use-cases/${name}-update';
 import { IUsecase } from '@/utils/domain/usecase';
 
 export abstract class I${dashToPascal(name)}Create implements IUsecase {
@@ -12,7 +12,7 @@ export abstract class I${dashToPascal(name)}Create implements IUsecase {
 }
 
 export abstract class I${dashToPascal(name)}Update implements IUsecase {
-  abstract execute(input: ${dashToPascal(name)}UpdateInput): Promise<${dashToPascal(name)}UpdateOutput>;
+  abstract execute(input: ${dashToPascal(name)}UpdateInput, params: ${dashToPascal(name)}UpdateParamsInput): Promise<${dashToPascal(name)}UpdateOutput>;
 }
 
 export abstract class I${dashToPascal(name)}GetById implements IUsecase {

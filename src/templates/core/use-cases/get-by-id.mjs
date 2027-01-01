@@ -1,10 +1,10 @@
 import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 
 const getCoreUsecaseGetById = (name) => `import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '@/core/${name}/entity/${name}';
-import { ValidateSchema } from '@/utils/decorators';
+import { ValidateSchema, WithErrorOperation } from '@/utils/decorators';
 import { ApiNotFoundException } from '@/utils/exception';
-import { IUsecase } from '@/utils/domain/usecase';
-import { InferSchema } from '@/utils/schema';
+import type { IUsecase } from '@/utils/domain/usecase';
+import type { InferSchema } from '@/utils/schema';
 
 import { I${dashToPascal(name)}Repository } from '../repository/${name}';
 
@@ -12,12 +12,21 @@ export const ${dashToPascal(name)}GetByIdSchema = ${dashToPascal(name)}EntitySch
   id: true
 });
 
+export type ${dashToPascal(name)}GetByIdUsecaseArgs = {
+  readonly repository: I${dashToPascal(name)}Repository
+};
+
+@WithErrorOperation()
 export class ${dashToPascal(name)}GetByIdUsecase implements IUsecase {
-  constructor(private readonly ${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) {}
+  private readonly args: ${dashToPascal(name)}GetByIdUsecaseArgs;
+
+  constructor(args: ${dashToPascal(name)}GetByIdUsecaseArgs) {
+    this.args = args;
+  }
 
   @ValidateSchema(${dashToPascal(name)}GetByIdSchema)
   async execute({ id }: ${dashToPascal(name)}GetByIdInput): Promise<${dashToPascal(name)}GetByIdOutput> {
-    const ${snakeToCamel(name)} = await this.${snakeToCamel(name)}Repository.findById(id);
+    const ${snakeToCamel(name)} = await this.args.repository.findById(id);
 
     if (!${snakeToCamel(name)}) {
       throw new ApiNotFoundException();

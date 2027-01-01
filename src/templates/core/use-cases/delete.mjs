@@ -1,10 +1,10 @@
 import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
 
 const getCoreUsecaseDelete = (name) => `import { I${dashToPascal(name)}Repository } from '@/core/${name}/repository/${name}';
-import { ValidateSchema } from '@/utils/decorators';
+import { ValidateSchema, WithErrorOperation } from '@/utils/decorators';
 import { ApiNotFoundException } from '@/utils/exception';
-import { IUsecase } from '@/utils/domain/usecase';
-import { InferSchema } from '@/utils/schema';
+import type { IUsecase } from '@/utils/domain/usecase';
+import type { InferSchema } from '@/utils/schema';
 
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../entity/${name}';
 
@@ -12,12 +12,21 @@ export const ${dashToPascal(name)}DeleteSchema = ${dashToPascal(name)}EntitySche
   id: true
 });
 
+export type ${dashToPascal(name)}DeleteUsecaseArgs = {
+  readonly repository: I${dashToPascal(name)}Repository
+};
+
+@WithErrorOperation()
 export class ${dashToPascal(name)}DeleteUsecase implements IUsecase {
-  constructor(private readonly ${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) {}
+  private readonly args: ${dashToPascal(name)}DeleteUsecaseArgs;
+
+  constructor(args: ${dashToPascal(name)}DeleteUsecaseArgs) {
+    this.args = args;
+  }
 
   @ValidateSchema(${dashToPascal(name)}DeleteSchema)
   async execute({ id }: ${dashToPascal(name)}DeleteInput): Promise<${dashToPascal(name)}DeleteOutput> {
-    const ${snakeToCamel(name)} = await this.${snakeToCamel(name)}Repository.findById(id);
+    const ${snakeToCamel(name)} = await this.args.repository.findById(id);
 
     if (!${snakeToCamel(name)}) {
       throw new ApiNotFoundException();
@@ -25,7 +34,7 @@ export class ${dashToPascal(name)}DeleteUsecase implements IUsecase {
 
     ${snakeToCamel(name)}.deactivate();
 
-    await this.${snakeToCamel(name)}Repository.updateOne({ id: ${snakeToCamel(name)}.id }, ${snakeToCamel(name)}.toData());
+    await this.args.repository.updateOne({ id: ${snakeToCamel(name)}.id }, ${snakeToCamel(name)}.toData());
 
     return ${snakeToCamel(name)}.toData();
   }

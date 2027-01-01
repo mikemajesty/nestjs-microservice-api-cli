@@ -5,8 +5,8 @@ const getCoreUsecaseCreateTest = (name) => `import { Test } from '@nestjs/testin
 import { CreatedModel } from '@/infra/repository';
 import { I${dashToPascal(name)}Create } from '@/modules/${name}/interfaces';
 import { ApiInternalServerException } from '@/utils/exception';
-import { TestUtils } from '@/utils/test/utils';
 
+import { MockUtils, TestUtils } from '@/utils/test'
 import { Schema } from '@/utils/schema';
 import { ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
@@ -20,11 +20,11 @@ describe(${dashToPascal(name)}CreateUsecase.name, () => {
     const app = await Test.createTestingModule({
       imports: [],
       providers: [
-        TestUtils.mockProvider(I${dashToPascal(name)}Repository),
+        MockUtils.mockProvider(I${dashToPascal(name)}Repository),
         {
           provide: I${dashToPascal(name)}Create,
           useFactory: (${snakeToCamel(name)}Repository: I${dashToPascal(name)}Repository) => {
-            return new ${dashToPascal(name)}CreateUsecase(${snakeToCamel(name)}Repository);
+            return new ${dashToPascal(name)}CreateUsecase({ repository: ${snakeToCamel(name)}Repository });
           },
           inject: [I${dashToPascal(name)}Repository]
         }
@@ -52,13 +52,13 @@ describe(${dashToPascal(name)}CreateUsecase.name, () => {
   const input = Schema.mock(${dashToPascal(name)}EntitySchema).generate();
 
   test('when ${snakeToCamel(name)} created successfully, should expect a ${snakeToCamel(name)} created', async () => {
-    repository.create = TestUtils.mockResolvedValue<CreatedModel>(input);
+    repository.create = MockUtils.mockResolvedValue<CreatedModel>(input);
 
     await expect(usecase.execute(input)).resolves.toEqual(input);
   });
 
   test('when transaction throw an error, should expect an error', async () => {
-    repository.create = TestUtils.mockRejectedValue(new ApiInternalServerException());
+    repository.create = MockUtils.mockRejectedValue(new ApiInternalServerException());
 
     await expect(usecase.execute(input)).rejects.toThrow(ApiInternalServerException);
   });

@@ -8,7 +8,7 @@ import paginate from 'mongoose-paginate-v2';
 
 import { ${dashToPascal(name)}Entity } from '@/core/${name}/entity/${name}';
 import type { MongoRepositoryModelSessionType } from '@/utils/mongoose';
-import { IMongoSchema } from '@/utils/types';
+import { IMongoSchema, MongoConnectionName } from '../../types';
 
 @Schema({
   collection: '${pluralize(name)}',
@@ -17,7 +17,7 @@ import { IMongoSchema } from '@/utils/types';
   toJSON: { virtuals: true },
   toObject: { virtuals: true }
 })
-export class ${dashToPascal(name)} implements IMongoSchema<${dashToPascal(name)}MongoModel> {
+export class ${dashToPascal(name)}Mongo implements IMongoSchema<${dashToPascal(name)}MongoModel> {
   @Prop({ type: String })
   _id!: string;
 
@@ -28,22 +28,24 @@ export class ${dashToPascal(name)} implements IMongoSchema<${dashToPascal(name)}
   deletedAt!: Date;
 
   repository(connection: mongoose.Connection): ${dashToPascal(name)}MongoModelRepository {
-    const repository = connection.model<${dashToPascal(name)}MongoModel, PaginateModel<${dashToPascal(name)}MongoModel>>(this.constructor.name, ${dashToPascal(name)}Schema as MongooseSchema);
+    const repository = connection.model<${dashToPascal(name)}MongoModel, PaginateModel<${dashToPascal(name)}MongoModel>>(this.constructor.name, ${dashToPascal(name)}MongoSchema as MongooseSchema);
     return repository;
   }
+
+  connectionName = MongoConnectionName.PRIMARY;
 }
 
-const ${dashToPascal(name)}Schema = SchemaFactory.createForClass(${dashToPascal(name)});
+const ${dashToPascal(name)}MongoSchema = SchemaFactory.createForClass(${dashToPascal(name)}Mongo);
 
-${dashToPascal(name)}Schema.index({ name: 1 }, { partialFilterExpression: { deletedAt: { \$eq: null } } });
+${dashToPascal(name)}MongoSchema.index({ name: 1 }, { partialFilterExpression: { deletedAt: { \$eq: null } } });
 
-${dashToPascal(name)}Schema.plugin(paginate);
+${dashToPascal(name)}MongoSchema.plugin(paginate);
 
-${dashToPascal(name)}Schema.virtual('id').get(function () {
+${dashToPascal(name)}MongoSchema.virtual('id').get(function () {
   return this._id;
 });
 
-export { ${dashToPascal(name)}Schema };
+export { ${dashToPascal(name)}MongoSchema };
 
 export type ${dashToPascal(name)}MongoModel = Document & ${dashToPascal(name)}Entity;
 export type ${dashToPascal(name)}MongoModelRepository = MongoRepositoryModelSessionType<PaginateModel<${dashToPascal(name)}MongoModel>>;
