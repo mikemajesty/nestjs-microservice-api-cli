@@ -25,6 +25,10 @@ const ${rolesVar} = [${rolesList}]
 
 export class ${className} implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
+    throw new Error(
+      '${className}: review required. Check that the permissions in this migration match your controller routes. ' +
+        'If you did not change the routes, just remove this error.'
+    )
     for (const permission of ${permissionsVar}) {
       const entity = new PermissionEntity({ id: UUIDUtils.v4(), name: permission })
       await queryRunner.manager.insert(PermissionPostgresSchema, entity as QueryDeepPartialEntity<PermissionPostgresSchema>)

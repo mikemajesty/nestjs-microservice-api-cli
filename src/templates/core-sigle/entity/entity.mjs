@@ -14,7 +14,7 @@ export const ${dashToPascal(name)}EntitySchema = Schema.object({
 type ${dashToPascal(name)} = InferSchema<typeof ${dashToPascal(name)}EntitySchema>;
 
 export class ${dashToPascal(name)}Entity extends BaseEntity<${dashToPascal(name)}Entity>() {
-  name!: ${dashToPascal(name)}['name'];
+  readonly name!: ${dashToPascal(name)}['name'];
 
   constructor(entity: ${dashToPascal(name)}) {
     super(${dashToPascal(name)}EntitySchema);

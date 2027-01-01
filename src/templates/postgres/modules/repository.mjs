@@ -9,10 +9,14 @@ import { ${dashToPascal(name)}PostgresModel, ${dashToPascal(name)}PostgresModelR
 import { PostgresRepository } from '@/infra/repository/postgres/repository';
 import { SearchTypeEnum, TransformSort, TransformTypeormSearch } from '@/utils/decorators';
 
+export type ${dashToPascal(name)}CreateUsecaseArgs = {
+  readonly repository: ${dashToPascal(name)}PostgresModelRepository
+};
+
 @Injectable()
 export class ${dashToPascal(name)}Repository extends PostgresRepository<${dashToPascal(name)}PostgresModel, ${dashToPascal(name)}Entity> implements I${dashToPascal(name)}Repository {
-  constructor(readonly repository: ${dashToPascal(name)}PostgresModelRepository) {
-    super(repository, ${dashToPascal(name)}Entity);
+  constructor(args: ${dashToPascal(name)}CreateUsecaseArgs) {
+    super({ repository: args.repository, entity: ${dashToPascal(name)}Entity })
   }
 
   @TransformSort<${dashToPascal(name)}Entity>({ name: 'name' }, { name: 'createdAt' })

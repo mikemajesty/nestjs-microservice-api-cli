@@ -11,12 +11,12 @@ export const ${dashToPascal(name)}RenameSchema = Schema.object({ id: Schema.stri
 export class ${dashToPascal(name)}RenameUsecase implements IUsecase {
   @ValidateSchema(${dashToPascal(name)}RenameSchema)
   async execute(input: ${dashToPascal(name)}RenameUseCaseInput): Promise<${dashToPascal(name)}RenameUseCaseOutput> {
-    return input;
+    return { message: \`Done! The ${dashToPascal(name)} with id \${input.id} is ready for its new name.\` };
   }
 }
 
 export type ${dashToPascal(name)}RenameUseCaseInput = InferSchema<typeof ${dashToPascal(name)}RenameSchema>;
-export type ${dashToPascal(name)}RenameUseCaseOutput = ${dashToPascal(name)}RenameUseCaseInput;
+export type ${dashToPascal(name)}RenameUseCaseOutput = { message: string }
 `
 
 export {

@@ -6,9 +6,9 @@ const getCoreUsecaseListTest = (name) => `import { Test } from '@nestjs/testing'
 
 import { ${dashToPascal(name)}ListOutput, ${dashToPascal(name)}ListSchema, ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${name}-list';
 import { I${dashToPascal(name)}List } from '@/modules/${name}/interfaces';
-import { MockUtils } from '@/utils/test/utils';
 
 import { Schema } from '@/utils/schema'
+import { MockUtils } from '@/utils/test';
 import { ${dashToPascal(name)}Entity, ${dashToPascal(name)}EntitySchema } from '../../entity/${name}';
 import { I${dashToPascal(name)}Repository } from '../../repository/${name}';
 

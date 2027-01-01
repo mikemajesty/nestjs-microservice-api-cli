@@ -17,7 +17,7 @@ import "./model.tsp";
 import "./exception.tsp";
 
 using TypeSpec.Http;
-using Utils.Versioning;
+using api.Utils.Versioning;
 
 @service(#{
   title: "${pascalName}",

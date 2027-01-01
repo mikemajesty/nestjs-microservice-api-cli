@@ -10,10 +10,14 @@ import { ${dashToPascal(name)}Mongo, ${dashToPascal(name)}MongoModel, ${dashToPa
 import { MongoRepository } from '@/infra/repository/mongo';
 import { SearchTypeEnum, TransformMongooseSearch, TransformSort } from '@/utils/decorators';
 
+export type ${dashToPascal(name)}RepositoryArgs = {
+  readonly repository: ${dashToPascal(name)}MongoModelRepository
+}
+
 @Injectable()
 export class ${dashToPascal(name)}Repository extends MongoRepository<${dashToPascal(name)}MongoModel, ${dashToPascal(name)}Entity> implements I${dashToPascal(name)}Repository {
-  constructor(@InjectModel(${dashToPascal(name)}Mongo.name) readonly entity: ${dashToPascal(name)}MongoModelRepository) {
-    super(entity, ${dashToPascal(name)}Entity);
+  constructor(args: ${dashToPascal(name)}RepositoryArgs) {
+    super({ repository: args.repository, entity: ${dashToPascal(name)}Entity });
   }
 
   @TransformSort<${dashToPascal(name)}Entity>({ name: 'createdAt' }, { name: 'name' })

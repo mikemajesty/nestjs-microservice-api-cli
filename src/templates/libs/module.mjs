@@ -10,7 +10,7 @@ import { ${dashToPascal(name)}Service } from './service';
   providers: [
     {
       provide: I${dashToPascal(name)}Adapter,
-      useClass: ${dashToPascal(name)}Service
+      useFactory: () => new ${dashToPascal(name)}Service()
     }
   ],
   exports: [I${dashToPascal(name)}Adapter]

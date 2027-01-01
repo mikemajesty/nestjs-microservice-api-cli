@@ -159,61 +159,44 @@ const printCreatedFiles = (moduleName, moduleType) => {
 };
 
 
+const addToModuleArray = (content, key, moduleClassName, targetFile) => {
+  const regex = new RegExp(`${key}:\\s*\\[([^\\]]*)\\]`, 's');
+
+  if (!regex.test(content)) {
+    throw new Error(`${key} array not found in ${targetFile}`);
+  }
+
+  return content.replace(regex, (_, list) => {
+    const items = list.split(',').map((item) => item.trim()).filter(Boolean);
+    if (!items.includes(moduleClassName)) items.push(moduleClassName);
+    return `${key}: [\n    ${items.join(',\n    ')}\n  ]`;
+  });
+};
+
 const addModuleToAppModule = (dest, moduleName, importPath, targetFile = 'app.module.ts', moduleSuffix = 'Module') => {
   try {
     const moduleFilePath = `${dest}/src/${targetFile}`;
     let content = fs.readFileSync(moduleFilePath, 'utf-8');
 
-    const pascalName = moduleName.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('');
-    const moduleClassName = `${pascalName}${moduleSuffix}`;
+    const moduleClassName = `${dashToPascal(moduleName)}${moduleSuffix}`;
     const importStatement = `import { ${moduleClassName} } from '${importPath}'`;
 
-    
-    if (content.includes(importStatement)) {
-      console.log(bold(green(`${moduleClassName} already imported`)));
-      return;
-    }
+    if (!content.includes(importStatement)) {
+      const moduleImportRegex = /import\s+{[^}]+}\s+from\s+'@\/modules\/[^']+'/g;
+      const lastMatch = [...content.matchAll(moduleImportRegex)].pop();
+      const position = lastMatch ? lastMatch.index + lastMatch[0].length : content.indexOf('\n\n');
 
-    
-    const lastModuleImportRegex = /import\s+{[^}]+}\s+from\s+'@\/modules\/[^']+'/g;
-    const matches = [...content.matchAll(lastModuleImportRegex)];
-
-    if (matches.length > 0) {
-      const lastMatch = matches[matches.length - 1];
-      const insertPosition = lastMatch.index + lastMatch[0].length;
-      content = content.slice(0, insertPosition) + '\n' + importStatement + content.slice(insertPosition);
-    } else {
-      
-      const firstImportEnd = content.indexOf('\n\n');
-      if (firstImportEnd !== -1) {
-        content = content.slice(0, firstImportEnd) + '\n' + importStatement + content.slice(firstImportEnd);
-      }
-    }
-
-    
-    const importsArrayRegex = /imports:\s*\[([^\]]*)\]/s;
-    const match = content.match(importsArrayRegex);
-
-    if (match) {
-      const importsContent = match[1];
-
-      
-      if (importsContent.includes(moduleClassName)) {
-        console.log(bold(green(`${moduleClassName} already in imports array`)));
-        return;
+      if (position === -1) {
+        throw new Error(`could not find where to add the import in ${targetFile}`);
       }
 
-      
-      const modules = importsContent.trim().split(',').map(m => m.trim()).filter(m => m);
-      const lastModule = modules[modules.length - 1];
+      content = content.slice(0, position) + '\n' + importStatement + content.slice(position);
+    }
 
-      
-      const updatedImports = importsContent.replace(
-        lastModule,
-        `${lastModule},\n    ${moduleClassName}`
-      );
+    content = addToModuleArray(content, 'imports', moduleClassName, targetFile);
 
-      content = content.replace(importsArrayRegex, `imports: [${updatedImports}]`);
+    if (targetFile !== 'app.module.ts') {
+      content = addToModuleArray(content, 'exports', moduleClassName, targetFile);
     }
 
     fs.writeFileSync(moduleFilePath, content, 'utf-8');
@@ -814,14 +797,15 @@ export async function cli(args) {
     return
   }
 
-  const name = prompt(bold(`Type your ${userInput.type.toUpperCase()} name: `));
+  const rawName = prompt(bold(`Type your ${userInput.type.toUpperCase()} name: `));
 
-  if (!name) {
+  if (!rawName) {
     console.log(red('Name is required'))
     return
   }
 
-  userInput.name = name.replace("_", "-").replace(" ", "-")
+  const name = getName(rawName)
+  userInput.name = name
 
   // DESTINATION PATH
   const dest = path.resolve(`${__dirname}/../../../../`)

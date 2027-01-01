@@ -13,6 +13,10 @@ const getCreateTableMigration = (name, timestamp) => {
 
 export class ${className} implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
+    throw new Error(
+      '${className} not implemented: this is a scaffold placeholder with only the "name" column. ' +
+        'Add your table columns to up(), review down(), and then remove this error.'
+    )
     await queryRunner.query(
       \`CREATE TABLE IF NOT EXISTS "${tableName}" ("id" uuid NOT NULL, "name" text NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, CONSTRAINT "PK_${tableName}_id" PRIMARY KEY ("id"))\`
     )

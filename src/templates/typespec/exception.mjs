@@ -13,7 +13,7 @@ import "../../utils/exceptions.tsp";
 import "@typespec/http";
 
 using TypeSpec.Http;
-using Utils.Exception;
+using api.Utils.Exception;
 
 namespace api.${pascalName};
 

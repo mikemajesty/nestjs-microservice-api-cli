@@ -38,7 +38,7 @@ const schema = new ${dashToPascal(name)}PostgresSchema();
     {
       provide: I${dashToPascal(name)}Repository,
       useFactory: (repository: ${dashToPascal(name)}PostgresModelRepository) => {
-        return new ${dashToPascal(name)}Repository(repository);
+        return new ${dashToPascal(name)}Repository({ repository });
       },
       inject: [schema.repository()]
     },

@@ -41,7 +41,7 @@ const schema = new ${dashToPascal(name)}Mongo();
         // use if you not want transaction
         // const repository = schema.repository(connection);
 
-        return new ${dashToPascal(name)}Repository(repository);
+        return new ${dashToPascal(name)}Repository({ repository });
       },
       inject: [getConnectionToken(schema.connectionName)]
     },

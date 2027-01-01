@@ -11,7 +11,7 @@ export const getTypeSpecModel = (name) => {
 import "@typespec/http";
 
 using TypeSpec.Http;
-using Utils.Model;
+using api.Utils.Model;
 
 namespace api.${pascalName};
 
