@@ -1,4 +1,4 @@
-import { dashToPascal, snakeToCamel } from "../../../textUtils.mjs"
+import { dashToPascal } from "../../../textUtils.mjs";
 
 const getModule = (name) => `import { Module } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
@@ -11,7 +11,7 @@ import { ${dashToPascal(name)}GetByIdUsecase } from '@/core/${name}/use-cases/${
 import { ${dashToPascal(name)}ListUsecase } from '@/core/${name}/use-cases/${name}-list';
 import { ${dashToPascal(name)}UpdateUsecase } from '@/core/${name}/use-cases/${name}-update';
 import { CacheRedisModule } from '@/infra/cache/redis';
-import { ${dashToPascal(name)}Mongo, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
+import { ${dashToPascal(name)}MongoSchema, ${dashToPascal(name)}MongoModelRepository } from '@/infra/database/mongo/schemas/${name}';
 import { ILoggerAdapter, LoggerModule } from '@/infra/logger';
 import { TokenLibModule } from '@/libs/token';
 
@@ -25,7 +25,7 @@ import {
 import { ${dashToPascal(name)}Controller } from './controller';
 import { ${dashToPascal(name)}Repository } from './repository';
 
-const schema = new ${dashToPascal(name)}Mongo();
+const schema = new ${dashToPascal(name)}MongoSchema();
 
 @Module({
   imports: [TokenLibModule, LoggerModule, CacheRedisModule],
@@ -81,8 +81,6 @@ const schema = new ${dashToPascal(name)}Mongo();
   ]
 })
 export class ${dashToPascal(name)}Module {}
-`
+`;
 
-export {
-  getModule
-}
+export { getModule };
